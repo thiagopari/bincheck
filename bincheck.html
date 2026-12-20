@@ -47,7 +47,8 @@ footer{margin-top:28px;font-size:13px;color:var(--mute)}
 </header>
 <h1 id="title"></h1>
 <form id="f" role="search">
-  <input id="q" autocomplete="off" enterkeyhint="search">
+  <input id="q" list="items" autocomplete="off" enterkeyhint="search">
+  <datalist id="items"></datalist>
   <button id="go"></button>
 </form>
 <div class="try" id="try"></div>
@@ -106,6 +107,9 @@ const chip = q => `<button type="button" class="chip" data-q="${h(q)}">${h(q)}</
 const STOP = new Set('the and for with what where does can could should into this that from have old some your our put goes'.split(' '));
 const words = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 2 && !STOP.has(w));
 const same = (a, b) => { const [x, y] = a.length < b.length ? [a, b] : [b, a]; return y.startsWith(x.slice(0, 5)); };
+// "t shirt", "tshirt" and "t-shirts" all squash to the same letters; each tail starts at a word, like \b.
+const tails = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).map((w, i, a) => a.slice(i).join(''));
+const sqIn = (a, b) => a.length >= 5 && tails(b).some(t => t.startsWith(a));
 
 function find(q) {
   const p = q.toLowerCase().trim();
@@ -113,17 +117,20 @@ function find(q) {
   let best = null;
   for (const r of RULES) {
     if (p === r.q1.toLowerCase() || p === r.q2.toLowerCase()) return {r, k: null};
-    for (const k of r.items) if (new RegExp('\\b' + esc(k)).test(p) && (!best || k.length > best.k.length)) best = {r, k};
+    for (const k of r.items) if ((new RegExp('\\b' + esc(k)).test(p) || sqIn(tails(k)[0], p)) && (!best || k.length > best.k.length)) best = {r, k};
   }
   if (best) return best;
-  const qw = words(p);
-  const hit = s => qw.some(w => words(s).some(x => same(w, x)));
-  const scored = RULES.map(r => ({r, k: r.items.find(hit),
-      n: qw.reduce((a, w) => a + (words(r.items.join(' ')).some(x => same(w, x)) ? 2 : words(r.q1 + ' ' + r.q2).some(x => same(w, x)) ? 1 : 0), 0)}))
-    .filter(x => x.n).sort((a, b) => b.n - a.n);
+  // Loose matches: one answer only if every query word matched; otherwise the top scorers as "pick one".
+  const qw = words(p), sp = tails(p)[0] || '';
+  const hit = s => sqIn(sp, s) || qw.some(w => words(s).some(x => same(w, x)));
+  const scored = RULES.map(r => {
+    const iw = words(r.items.join(' ')), rw = words(r.q1 + ' ' + r.q2), whole = r.items.some(k => sqIn(sp, k));
+    const got = qw.map(w => whole || iw.some(x => same(w, x)) ? 2 : rw.some(x => same(w, x)) ? 1 : 0);
+    return {r, k: r.items.find(hit), n: whole ? 2 * Math.max(qw.length, 1) : got.reduce((a, b) => a + b, 0), all: whole || got.every(Boolean)};
+  }).filter(x => x.n).sort((a, b) => b.n - a.n);
   if (!scored.length) return null;
   const top = scored.filter(x => x.n === scored[0].n);
-  return top.length > 1 ? {choices: top.slice(0, 6)} : {...top[0], fuzzy: true};
+  return top.length === 1 && top[0].all ? {...top[0], fuzzy: true} : {choices: top.slice(0, 6)};
 }
 
 let lang = new URLSearchParams(location.hash.slice(1)).get('lang') || (navigator.language || 'en').slice(0, 2);
@@ -134,8 +141,9 @@ function show(q) {
   if (!q.trim()) return out.innerHTML = '';
   if (!m) return out.innerHTML = `<div class="card" style="--c:#5b6475"><div class="name">${t.none}</div>
     <div class="meta"><a href="${SRC.R[1]}" target="_blank" rel="noopener">${t.noneLink}</a></div></div>`;
-  if (m.choices) return out.innerHTML = `<div class="card" style="--c:var(--ink)"><div class="name">${t.which}</div>
-    <div class="try">${m.choices.map(c => chip(c.k || c.r.items[0])).join('')}</div></div>`;
+  if (m.choices) return out.innerHTML = `<div class="card" style="--c:var(--ink)"><div class="name">${m.choices.length > 1 ? t.which : t.closest}</div>
+    <div class="try">${m.choices.map(c => chip(c.k || c.r.items[0])).join('')}</div>
+    <div class="meta"><a href="${SRC.R[1]}" target="_blank" rel="noopener">${t.noneLink}</a></div></div>`;
   const r = m.r, s = STREAMS[r.stream], [why, prep] = r.answer.split(' Prep: ');
   const links = r.src.split('|').map(c => `<a href="${SRC[c][1]}" target="_blank" rel="noopener">boston.gov ${SRC[c][0]}</a>`).join(', ');
   out.innerHTML = `<div class="card" style="--c:${s[0]}">
@@ -180,6 +188,7 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-q]');
   if (c) { $('q').value = c.dataset.q; show(c.dataset.q); }
 });
+$('items').innerHTML = [...new Set(RULES.flatMap(r => r.items))].sort().map(k => `<option value="${h(k)}">`).join('');
 const hp = new URLSearchParams(location.hash.slice(1));
 $('q').value = hp.get('q') || '';
 setLang(lang);
