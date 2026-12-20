@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BinCheck Boston: where does it go?</title>
+<style>
+:root{--ink:#14213d;--mute:#5b6475;--line:#e3e7ee;--bg:#f6f8fb;--card:#fff;--c:#1f6fd1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans SC","PingFang SC",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand span{color:var(--mute);font-weight:500;font-size:14px;margin-left:6px}
+.langs{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.langs button{border:0;background:none;padding:6px 12px;font:inherit;font-size:14px;color:var(--mute);cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--ink);color:#fff}
+h1{font-size:28px;line-height:1.2;margin:28px 0 14px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid #cdd3dd;border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus{outline:3px solid #bcd3f5;border-color:#1f6fd1}
+form button{font:inherit;font-weight:600;padding:12px 18px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}
+.try{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center;font-size:14px;color:var(--mute)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:#9aa6b8}
+#out{margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:18px}
+.stream{display:flex;align-items:center;gap:12px}
+.icon{font-size:30px;line-height:1}
+.name{font-size:22px;font-weight:750;color:var(--c);line-height:1.2}
+.en{font-size:13px;color:var(--mute)}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 2px}
+.prep{background:#f2f5f9;border-radius:10px;padding:10px 12px}
+.meta{font-size:13px;color:var(--mute);margin-top:14px}
+.meta a{color:inherit}
+.note{display:inline-block;font-size:12px;background:#fff4d6;color:#7a5600;border-radius:6px;padding:1px 8px;margin-top:12px}
+footer{margin-top:28px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">BinCheck<span>Boston</span></div>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-l="en">EN</button><button data-l="es">ES</button><button data-l="pt">PT</button><button data-l="zh">中文</button>
+  </div>
+</header>
+<h1 id="title"></h1>
+<form id="f" role="search">
+  <input id="q" autocomplete="off" enterkeyhint="search">
+  <button id="go"></button>
+</form>
+<div class="try" id="try"></div>
+<section id="out" aria-live="polite"></section>
+<footer id="foot"></footer>
+</main>
+<!-- filled from data/rules.tsv by `python adaption_run.py seed` -->
+<script id="rules" type="application/json">[{"id": "R01", "stream": "recycling", "items": ["cardboard box", "shipping box", "moving box", "amazon box"], "answer": "Blue recycling cart. Clean, dry cardboard is accepted. Prep: empty it (no Styrofoam or plastic inside) and flatten it; extra cardboard goes next to the cart, bundled and tied, under 3 feet.", "q1": "Where does a big Amazon shipping box go? It still has some foam packing in it.", "q2": "Can I put moving boxes in recycling or do they need special pickup?", "src": "R"}, {"id": "R02", "stream": "recycling", "items": ["cereal box", "egg carton", "toilet paper roll", "paper towel roll"], "answer": "Blue recycling cart. Boxes, egg cartons and paper rolls are accepted cardboard. Prep: keep it clean and dry and flatten boxes to save room.", "q1": "Do empty cereal boxes go in the blue bin?", "q2": "What do I do with cardboard egg cartons and toilet paper rolls?", "src": "R"}, {"id": "R03", "stream": "recycling", "items": ["newspaper", "junk mail", "magazine", "office paper", "envelope", "paper bag"], "answer": "Blue recycling cart. Paper is accepted; staples and envelope windows are OK. Prep: keep it clean and dry.", "q1": "Can envelopes with plastic windows go in recycling?", "q2": "Where does a stack of junk mail and old magazines go?", "src": "R"}, {"id": "R04", "stream": "recycling", "items": ["pizza box"], "answer": "Blue recycling cart. Boston's food waste bins don't take pizza boxes; they count as recycling. Prep: take out leftover food and crusts (those go in a food waste bin).", "q1": "Is a greasy pizza box recycling or compost in Boston?", "q2": "Pizza box with a couple of crusts still inside, where does it go?", "src": "F"}, {"id": "R05", "stream": "recycling", "items": ["plastic bottle", "water bottle", "milk jug", "shampoo bottle", "detergent bottle"], "answer": "Blue recycling cart. Plastic bottles and jugs are accepted. Prep: empty it and give it a quick rinse; caps go in the trash; you can flatten bottles to save room.", "q1": "Do I leave the cap on a plastic water bottle when I recycle it?", "q2": "Empty shampoo bottle, blue bin or trash?", "src": "R"}, {"id": "R06", "stream": "recycling", "items": ["yogurt cup", "plastic tub", "deli container", "butter tub"], "answer": "Blue recycling cart. Plastic tubs, cups and lids are accepted, except black plastic. Prep: scrape and rinse so it's mostly clean and dry; it doesn't have to be perfect.", "q1": "Can a yogurt cup with a bit of yogurt left go in recycling?", "q2": "Clear plastic deli containers, recyclable here?", "src": "R"}, {"id": "R07", "stream": "recycling", "items": ["soda can", "beer can", "soup can", "tin can", "aluminum can"], "answer": "Blue recycling cart. Metal cans are accepted. Prep: empty and rinse it.", "q1": "Do soup cans need to be rinsed before recycling?", "q2": "Where do empty beer cans go?", "src": "R"}, {"id": "R08", "stream": "recycling", "items": ["aluminum foil", "foil tray", "tin foil"], "answer": "Blue recycling cart. Clean foil is accepted. Prep: wipe off food and ball it up.", "q1": "Can I recycle aluminum foil that covered a casserole?", "q2": "Foil pie tray, recycling?", "src": "R"}, {"id": "R09", "stream": "recycling", "items": ["glass bottle", "glass jar", "wine bottle", "pickle jar", "beer bottle"], "answer": "Blue recycling cart. Glass bottles and jars are accepted. Prep: empty and rinse it.", "q1": "Is an empty wine bottle recyclable in Boston?", "q2": "Empty glass pickle jar, blue cart?", "src": "R"}, {"id": "R10", "stream": "trash", "items": ["bottle cap", "plastic cap"], "answer": "Trash. Boston asks for no caps in the recycling cart. Prep: remove caps from bottles and put the caps in the trash.", "q1": "Where do plastic bottle caps go?", "q2": "Should I collect bottle caps for recycling?", "src": "R"}, {"id": "R11", "stream": "trash", "items": ["black plastic", "black takeout container", "black tray"], "answer": "Trash. Black plastic can't be identified by the sorting equipment. Prep: none; consider bringing a reusable container next time.", "q1": "Black plastic takeout container, recycle or trash?", "q2": "Is the black plastic tray from frozen meals recyclable?", "src": "R"}, {"id": "R12", "stream": "trash", "items": ["styrofoam", "foam cup", "foam packaging", "foam clamshell", "packing peanuts"], "answer": "Trash. Styrofoam breaks into tiny pieces that can't be sorted and is often food-soiled. Prep: none.", "q1": "Styrofoam cups from a party, can they go in the blue bin?", "q2": "Where does foam packaging from a TV box go?", "src": "R"}, {"id": "R13", "stream": "trash", "items": ["clothes hanger", "garden hose", "rope", "extension cord", "vhs tape"], "answer": "Trash. Tanglers like hangers, ropes, hoses, cords and VHS tapes wrap around and damage sorting equipment. Prep: none.", "q1": "Can wire clothes hangers go in recycling?", "q2": "Old VHS tapes and a broken garden hose, where do they go?", "src": "R"}, {"id": "R14", "stream": "trash", "items": ["broken pyrex", "broken mug", "broken plate", "broken ceramic", "window glass"], "answer": "Trash. Pyrex, ceramics and window glass are not recyclable glass; broken pieces go in the trash. Prep: none; donate unbroken items instead.", "q1": "I broke a ceramic mug, can the pieces go in glass recycling?", "q2": "Cracked Pyrex baking dish, recycling?", "src": "R"}, {"id": "R15", "stream": "trash", "items": ["aa battery", "aaa battery", "9v battery", "alkaline battery", "button battery"], "answer": "Trash. Single-use alkaline (AA, AAA, C, D, 9V) and button batteries no longer contain mercury. Prep: none; never put batteries in the recycling cart.", "q1": "Where do dead AA batteries go in Boston?", "q2": "Hearing aid button batteries, trash or hazardous?", "src": "R"}, {"id": "R16", "stream": "trash", "items": ["latex paint"], "answer": "Trash, once it's dry. Boston says latex paint isn't hazardous; dried latex paint goes out with the trash. Prep: let the paint dry out first.", "q1": "Half a can of latex wall paint, where does it go?", "q2": "Is water-based latex paint hazardous waste?", "src": "Z|S"}, {"id": "R17", "stream": "store_dropoff", "items": ["plastic bag", "grocery bag", "shopping bag", "bagged recycling"], "answer": "Store bag drop-off. Plastic bags wrap around and damage sorting equipment, so they never go in the cart. Prep: return bags to a participating grocery or retail store bin; put recycling in the cart loose, not bagged.", "q1": "Can I put my recycling in the cart inside a plastic bag?", "q2": "What do I do with a pile of plastic grocery bags?", "src": "R"}, {"id": "R18", "stream": "zero_waste_day", "items": ["lithium-ion battery", "phone battery", "laptop battery", "power tool battery"], "answer": "Zero Waste Day or a retailer that takes batteries. Lithium-ion batteries can catch fire. Prep: tape over the terminals; never trash or recycling.", "q1": "Old phone battery that's a little swollen, where does it go?", "q2": "Can a power tool battery go in the trash?", "src": "R"}, {"id": "R19", "stream": "zero_waste_day", "items": ["rechargeable battery", "nicd battery", "ni-cd"], "answer": "Zero Waste Day or a retailer that takes batteries. Rechargeables may contain heavy metals. Prep: tape over the terminals; not trash or recycling.", "q1": "Rechargeable AA batteries, same as regular ones?", "q2": "Where do NiCd batteries go?", "src": "R"}, {"id": "R20", "stream": "zero_waste_day", "items": ["lithium coin battery", "lithium battery", "car battery", "lead acid battery"], "answer": "Zero Waste Day or a retailer that takes batteries. Lithium and lead-acid batteries are hazardous. Prep: tape lithium terminals; handle leaking lead-acid batteries with care.", "q1": "Old car battery from my garage, where can I take it?", "q2": "Flat lithium coin cell from a key fob, trash?", "src": "R"}, {"id": "R21", "stream": "zero_waste_day", "items": ["oil-based paint", "motor oil", "gasoline"], "answer": "Zero Waste Day. Oil-based paint, motor oil and gasoline are hazardous chemicals. Prep: bring up to 20 gallons in total, in containers of 5 gallons or less with labels that can be read.", "q1": "Used motor oil from an oil change, where does it go?", "q2": "Leftover oil-based paint, can it go out with trash?", "src": "Z"}, {"id": "R22", "stream": "zero_waste_day", "items": ["lighter fluid", "fire starter", "furniture polish", "flammable liquid"], "answer": "Zero Waste Day. Flammable liquids and fire starters are hazardous chemicals. Prep: group your chemicals together in the car so you can unload at that station.", "q1": "Where do I get rid of old lighter fluid?", "q2": "Can of furniture polish, trash or hazardous?", "src": "Z"}, {"id": "R23", "stream": "zero_waste_day", "items": ["propane tank", "propane cylinder"], "answer": "Zero Waste Day (car and bike items station), or exchange and refill it. Prep: consider an exchange or refill program such as Blue Rhino or AmeriGas first.", "q1": "Empty propane tank from my grill, where does it go?", "q2": "Little camping propane cylinders, recyclable?", "src": "Z"}, {"id": "R24", "stream": "zero_waste_day", "items": ["laptop", "printer", "keyboard", "router", "small electronics", "cell phone"], "answer": "Zero Waste Day (electronics recycling) or a store that takes electronics. Electronics break during sorting, and their batteries and chemicals are unsafe for workers. Prep: wipe your data; never in the blue cart.", "q1": "Where do I get rid of an old laptop in Boston?", "q2": "Broken printer, can it go in trash or recycling?", "src": "R|S"}, {"id": "R25", "stream": "zero_waste_day", "items": ["papers to shred", "documents to shred", "old tax papers"], "answer": "Zero Waste Day (free paper shredding). Up to 10 copy-paper-size boxes. Prep: remove binder clips and binders; staples and paper clips are OK.", "q1": "I have old tax documents to shred, any free option?", "q2": "Where can I shred personal papers in Boston?", "src": "Z"}, {"id": "R26", "stream": "special_pickup", "items": ["tv", "television", "computer monitor", "flat screen"], "answer": "Special item pickup (free, book it first). TVs and monitors need an appointment. Prep: don't box or smash it; put it where your trash goes after 5 p.m. the night before.", "q1": "How do I get rid of an old flat-screen TV?", "q2": "Can a computer monitor go out with the trash?", "src": "S"}, {"id": "R27", "stream": "special_pickup", "items": ["fridge", "refrigerator", "freezer", "mini fridge"], "answer": "Special item pickup (free, book it first). Items with Freon need an appointment. Prep: remove all doors and all food or it won't be collected.", "q1": "Mini fridge from my dorm, how do I dispose of it?", "q2": "Old freezer in the basement, where does it go?", "src": "S"}, {"id": "R28", "stream": "special_pickup", "items": ["air conditioner", "dehumidifier", "water cooler", "ice maker"], "answer": "Special item pickup (free, book it first). Items with Freon need an appointment. Prep: keep it in one piece; up to 5 items per pickup and 10 a year.", "q1": "Window AC unit stopped working, what do I do with it?", "q2": "Old dehumidifier, trash or special pickup?", "src": "S"}, {"id": "R29", "stream": "scrap_yard", "items": ["pots and pans", "frying pan", "metal pipe", "car parts", "springs", "scrap metal"], "answer": "Scrap metal yard. Scrap metal damages recycling sorting equipment. Prep: take it to a local scrap metal recycler; not in the blue cart.", "q1": "Old frying pan, can it go in recycling with cans?", "q2": "Metal pipes from a bathroom redo, where do they go?", "src": "R"}, {"id": "R30", "stream": "donate", "items": ["clothes", "shoes", "textiles", "towels", "old t-shirts", "bedding"], "answer": "Clothing drop-off or donation. Textiles damage recycling sorting equipment. Prep: use a clothing drop box, a reuse store or a free home pickup; shoes in pairs.", "q1": "Worn-out t-shirts, can they go in the blue bin?", "q2": "Where do I donate old towels and bedding in Boston?", "src": "R|Z"}, {"id": "R31", "stream": "donate", "items": ["unbroken pyrex", "ceramic plates", "dishes"], "answer": "Donate (reuse). Pyrex and ceramics aren't recyclable glass. Prep: donate unbroken items; broken ones go in the trash.", "q1": "Set of old but unbroken ceramic plates, recycling?", "q2": "Can old Pyrex dishes that aren't broken go in glass recycling?", "src": "R"}, {"id": "R32", "stream": "food_waste", "items": ["food scraps", "meat", "bones", "dairy", "leftovers", "pet food"], "answer": "Food waste bin (Project Oscar or curbside food waste). All food is accepted, including meat, bones and dairy. Prep: no plastic bags; never in the blue cart.", "q1": "Can chicken bones go in Boston's food waste bins?", "q2": "Leftover pasta and cheese, compost or trash?", "src": "F"}, {"id": "R33", "stream": "food_waste", "items": ["coffee grounds", "coffee filter", "tea bag"], "answer": "Food waste bin (Project Oscar or curbside food waste). Coffee grounds, filters and non-synthetic tea bags are accepted. Prep: none.", "q1": "Coffee grounds with the paper filter, where do they go?", "q2": "Tea bags, compost or trash?", "src": "F"}, {"id": "R34", "stream": "food_waste", "items": ["napkins", "paper towels", "wax paper", "parchment paper"], "answer": "Food waste bin (Project Oscar or curbside food waste). Used napkins, paper towels (no chemicals), wax and parchment paper are accepted. Prep: none.", "q1": "Used paper napkins from dinner, recycling or compost?", "q2": "Parchment paper with grease on it, where does it go?", "src": "F"}, {"id": "R35", "stream": "food_waste", "items": ["compostable plates", "compostable cups", "compostable cutlery"], "answer": "Food waste bin (Project Oscar or curbside food waste), only if certified compostable (BPI, TUV, OK Compost or CMA). Prep: check for the certification mark.", "q1": "Compostable forks from a party, do they go in food waste?", "q2": "Plates labeled BPI compostable, which bin?", "src": "F"}, {"id": "R36", "stream": "food_waste", "items": ["cooking oil", "grease", "houseplants", "flowers"], "answer": "Food waste bin (Project Oscar or curbside food waste). Cooking oil, grease, houseplants and flowers are accepted. Prep: none.", "q1": "Used cooking oil from frying, where does it go?", "q2": "Dead houseplant and old flowers, compost?", "src": "F"}]</script>
+<script>
+const RULES = JSON.parse(document.getElementById('rules').textContent);
+const LANGS = ['en', 'es', 'pt', 'zh'];
+const SRC = {
+  R: ['Recycling', 'https://www.boston.gov/departments/public-works/recycling-boston'],
+  F: ['Food waste', 'https://www.boston.gov/trash-and-recycling/food-waste'],
+  S: ['Special collection items', 'https://www.boston.gov/trash-and-recycling/special-collection-items'],
+  Z: ['Zero Waste Days', 'https://www.boston.gov/trash-and-recycling/zero-waste-boston/zero-waste-days'],
+};
+// stream: color, icon, then the name in en, es, pt, zh
+const STREAMS = {
+  recycling: ['#1f6fd1', '♻️', 'Blue recycling cart', 'Contenedor azul de reciclaje', 'Carrinho azul de reciclagem', '蓝色回收桶'],
+  trash: ['#4b5563', '🗑️', 'Trash', 'Basura', 'Lixo comum', '普通垃圾'],
+  store_dropoff: ['#c2410c', '🛍️', 'Store bag drop-off', 'Punto de entrega en la tienda', 'Ponto de entrega na loja', '商店回收点'],
+  zero_waste_day: ['#b42318', '⚠️', 'Zero Waste Day', 'Día Cero Residuos (Zero Waste Day)', 'Dia Lixo Zero (Zero Waste Day)', '零废弃日 (Zero Waste Day)'],
+  special_pickup: ['#7c3aed', '🚚', 'Special item pickup', 'Recogida especial', 'Coleta especial', '特殊物品收集'],
+  scrap_yard: ['#475569', '🔩', 'Scrap metal yard', 'Chatarrería', 'Ferro-velho', '废金属回收站'],
+  donate: ['#0f766e', '👕', 'Donate or clothing drop-off', 'Donar o contenedor de ropa', 'Doar ou ponto de coleta de roupas', '捐赠或旧衣回收箱'],
+  food_waste: ['#15803d', '🍎', 'Food waste bin', 'Contenedor de residuos de comida', 'Lixeira de restos de comida', '厨余垃圾桶'],
+};
+const T = {
+  en: {title: 'Where does it go?', ph: 'Type an item, e.g. greasy pizza box', go: 'Check', try: 'Try', why: 'Why', prep: 'Prep',
+       matched: 'Matched', closest: 'Closest match', which: 'Which one do you mean?', src: 'Source', none: 'No rule for that item yet.',
+       noneLink: "Check boston.gov's recycling guide", enNote: '',
+       foot: 'Rules from boston.gov, fetched Dec 3 2026. Boston only; check boston.gov before relying on an answer.'},
+  es: {title: '¿Dónde va?', ph: 'Escribe el objeto en inglés por ahora (p. ej. pizza box)', go: 'Buscar', try: 'Prueba', why: 'Por qué', prep: 'Preparación',
+       matched: 'Coincide con', closest: 'Más parecido', which: '¿Cuál de estos?', src: 'Fuente', none: 'Todavía no hay una regla para ese objeto.',
+       noneLink: 'Consulta la guía de reciclaje de boston.gov', enNote: 'Respuesta en inglés por ahora',
+       foot: 'Reglas de boston.gov, consultadas el 3 de diciembre de 2026. Solo para Boston; confirma en boston.gov antes de confiar en una respuesta.'},
+  pt: {title: 'Onde isso vai?', ph: 'Digite o item em inglês por enquanto (ex.: pizza box)', go: 'Verificar', try: 'Experimente', why: 'Por quê', prep: 'Preparo',
+       matched: 'Corresponde a', closest: 'Mais parecido', which: 'Qual deles?', src: 'Fonte', none: 'Ainda não há regra para esse item.',
+       noneLink: 'Veja o guia de reciclagem do boston.gov', enNote: 'Resposta em inglês por enquanto',
+       foot: 'Regras do boston.gov, consultadas em 3 de dezembro de 2026. Só para Boston; confirme no boston.gov antes de confiar numa resposta.'},
+  zh: {title: '这个扔哪里？', ph: '请暂时用英文输入物品（例如 pizza box）', go: '查询', try: '试试', why: '原因', prep: '处理方法',
+       matched: '匹配', closest: '最接近', which: '你指的是哪一个？', src: '来源', none: '暂时没有这个物品的规则。',
+       noneLink: '查看 boston.gov 回收指南', enNote: '暂时只有英文回答',
+       foot: '规则来自 boston.gov，获取于2026年12月3日。仅适用于波士顿；请以 boston.gov 为准。'},
+};
+const EXAMPLES = ['greasy pizza box', 'plastic bag', 'batteries', 'coffee grounds', 'broken mug', 'old t-shirts', 'propane tank', 'styrofoam', 'mini fridge'];
+
+const $ = id => document.getElementById(id);
+const h = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const chip = q => `<button type="button" class="chip" data-q="${h(q)}">${h(q)}</button>`;
+
+// Shortcut: English keyword match, then word-prefix overlap as a fallback. Swap for retrieval over the
+// Adaption rows (which carry es/pt/zh questions) once the Dec 5 run lands.
+const STOP = new Set('the and for with what where does can could should into this that from have old some your our put goes'.split(' '));
+const words = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 2 && !STOP.has(w));
+const same = (a, b) => { const [x, y] = a.length < b.length ? [a, b] : [b, a]; return y.startsWith(x.slice(0, 5)); };
+
+function find(q) {
+  const p = q.toLowerCase().trim();
+  if (!p) return null;
+  let best = null;
+  for (const r of RULES) {
+    if (p === r.q1.toLowerCase() || p === r.q2.toLowerCase()) return {r, k: null};
+    for (const k of r.items) if (new RegExp('\\b' + esc(k)).test(p) && (!best || k.length > best.k.length)) best = {r, k};
+  }
+  if (best) return best;
+  const qw = words(p);
+  const hit = s => qw.some(w => words(s).some(x => same(w, x)));
+  const scored = RULES.map(r => ({r, k: r.items.find(hit),
+      n: qw.reduce((a, w) => a + (words(r.items.join(' ')).some(x => same(w, x)) ? 2 : words(r.q1 + ' ' + r.q2).some(x => same(w, x)) ? 1 : 0), 0)}))
+    .filter(x => x.n).sort((a, b) => b.n - a.n);
+  if (!scored.length) return null;
+  const top = scored.filter(x => x.n === scored[0].n);
+  return top.length > 1 ? {choices: top.slice(0, 6)} : {...top[0], fuzzy: true};
+}
+
+let lang = new URLSearchParams(location.hash.slice(1)).get('lang') || (navigator.language || 'en').slice(0, 2);
+if (!LANGS.includes(lang)) lang = 'en';
+
+function show(q) {
+  const t = T[lang], out = $('out'), m = find(q);
+  if (!q.trim()) return out.innerHTML = '';
+  if (!m) return out.innerHTML = `<div class="card" style="--c:#5b6475"><div class="name">${t.none}</div>
+    <div class="meta"><a href="${SRC.R[1]}" target="_blank" rel="noopener">${t.noneLink}</a></div></div>`;
+  if (m.choices) return out.innerHTML = `<div class="card" style="--c:var(--ink)"><div class="name">${t.which}</div>
+    <div class="try">${m.choices.map(c => chip(c.k || c.r.items[0])).join('')}</div></div>`;
+  const r = m.r, s = STREAMS[r.stream], [why, prep] = r.answer.split(' Prep: ');
+  const links = r.src.split('|').map(c => `<a href="${SRC[c][1]}" target="_blank" rel="noopener">boston.gov ${SRC[c][0]}</a>`).join(', ');
+  out.innerHTML = `<div class="card" style="--c:${s[0]}">
+    <div class="stream"><span class="icon" aria-hidden="true">${s[1]}</span>
+      <div><div class="name">${s[2 + LANGS.indexOf(lang)]}</div>${s[2 + LANGS.indexOf(lang)].includes(s[2]) ? '' : `<div class="en">${s[2]}</div>`}</div></div>
+    <div class="lbl">${t.why}</div><div>${h(why)}</div>
+    ${prep ? `<div class="lbl">${t.prep}</div><div class="prep">${h(prep[0].toUpperCase() + prep.slice(1))}</div>` : ''}
+    ${t.enNote ? `<span class="note">${t.enNote}</span>` : ''}
+    <div class="meta">${m.fuzzy ? t.closest : t.matched}: ${h(m.k || r.items[0])} · ${t.src}: ${links}</div></div>`;
+}
+
+function setLang(l) {
+  lang = l;
+  const t = T[l];
+  document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l;
+  $('title').textContent = t.title;
+  $('q').placeholder = t.ph;
+  $('q').setAttribute('aria-label', t.ph);
+  $('go').textContent = t.go;
+  $('foot').textContent = t.foot;
+  $('try').innerHTML = `<span>${t.try}</span>` + EXAMPLES.map(chip).join('');
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  show($('q').value);
+}
+
+function selftest() {
+  const bad = [];
+  for (const r of RULES) {
+    for (const q of [r.q1, r.q2]) if (find(q)?.r?.id !== r.id) bad.push(`${r.id} question: ${q}`);
+    for (const k of r.items) if (find(k)?.r?.stream !== r.stream) bad.push(`${r.id} item: ${k}`);
+  }
+  if (!find('batteries')?.choices) bad.push('"batteries" should ask which one');
+  if (find('greasy pizza boxes')?.r?.id !== 'R04') bad.push('"greasy pizza boxes" should hit R04');
+  if (find('xylophone')) bad.push('"xylophone" should find nothing');
+  $('out').textContent = bad.length ? 'selftest FAILED: ' + bad.join(' | ')
+    : `selftest ok: ${RULES.length} rules, ${RULES.length * 2} questions and every item keyword match`;
+}
+
+document.querySelector('.langs').addEventListener('click', e => e.target.dataset.l && setLang(e.target.dataset.l));
+$('f').addEventListener('submit', e => { e.preventDefault(); show($('q').value); });
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-q]');
+  if (c) { $('q').value = c.dataset.q; show(c.dataset.q); }
+});
+const hp = new URLSearchParams(location.hash.slice(1));
+$('q').value = hp.get('q') || '';
+setLang(lang);
+if (hp.has('selftest')) selftest();
+</script>
+</body>
+</html>
